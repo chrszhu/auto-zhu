@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'none'"
+    />
+    <title>ZhuTFT</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">Zhu<b>TFT</b></div>
+      <nav class="tabs" id="tabs">
+        <button data-tab="comps" class="active">Comps</button>
+        <button data-tab="finder">Comp Finder</button>
+        <button data-tab="roll">Roll &amp; Level</button>
+        <button data-tab="plan">Game Plan</button>
+        <button data-tab="review">Review</button>
+      </nav>
+      <div class="status">
+        <span id="gameStatus" class="pill"></span>
+        <span id="dataStatus" class="pill"></span>
+        <button id="refreshBtn" class="small" title="Re-download data from the site">↻</button>
+        <button id="quitBtn" class="small" title="Quit ZhuTFT (closes the overlay too)">Quit</button>
+      </div>
+    </header>
+    <div id="updateBanner" class="banner hidden"></div>
+    <main id="view"></main>
+    <footer class="legal">
+      ZhuTFT isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in
+      producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of
+      Riot Games, Inc.
+    </footer>
+    <script src="common.js"></script>
+    <script src="renderer.js"></script>
+  </body>
+</html>

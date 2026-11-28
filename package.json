@@ -1,0 +1,62 @@
+{
+  "name": "zhutft",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ZhuTFT - ad-free Teamfight Tactics companion: meta comps, item planner, roll/level reference and an in-game game-plan overlay, powered by zhu-tft.vercel.app data.",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "test": "node --test test/*.test.js",
+    "snapshot": "node scripts/build-snapshot.js",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win --x64",
+    "dist:mac": "electron-builder --mac"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.zhutft.app",
+    "productName": "ZhuTFT",
+    "copyright": "ZhuTFT. Not affiliated with Riot Games.",
+    "directories": {
+      "output": "dist-installers"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "chrszhu",
+        "repo": "tfthelper",
+        "releaseType": "release"
+      }
+    ],
+    "files": [
+      "src/**/*",
+      "data/**/*",
+      "package.json",
+      "node_modules/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "ZhuTFT-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.utilities"
+    }
+  }
+}

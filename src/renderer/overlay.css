@@ -1,0 +1,38 @@
+body.overlay {
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+}
+.panel {
+  --panel-alpha: 0.92;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  border: 1px solid #ffffff1f;
+  background: rgba(14, 17, 22, var(--panel-alpha));
+  overflow: hidden;
+}
+body.interactive .panel { border-color: var(--accent); }
+.ohead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  background: rgba(23, 27, 34, 0.9);
+  font-weight: 600;
+}
+body.interactive .drag { -webkit-app-region: drag; cursor: move; }
+.nodrag { -webkit-app-region: no-drag; padding: 1px 7px; }
+.otitle { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.obody { flex: 1; overflow: auto; padding: 8px 10px; }
+.osub { color: var(--muted); font-size: 11px; margin-bottom: 4px; }
+.osec { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; margin: 8px 0 3px; }
+.oh { display: flex; gap: 6px; align-items: center; margin: 3px 0; }
+.ohitems { display: flex; flex-wrap: wrap; gap: 2px; }
+.ohitem { display: inline-flex; align-items: center; }
+.oguide { font-size: 12px; margin: 4px 0; }
+.ofoot { font-size: 10px; color: var(--muted); padding: 4px 10px; border-top: 1px solid #ffffff14; }
+body.interactive .hex[data-unit] { cursor: pointer; }
+.overlay table.odds { font-size: 11px; }
