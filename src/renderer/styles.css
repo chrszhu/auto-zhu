@@ -77,6 +77,7 @@ label.check { display: flex; gap: 6px; align-items: center; color: var(--text); 
 .pill.live { color: var(--warn); border-color: var(--warn); }
 .pill.stale { color: var(--warn); }
 .banner { padding: 6px 14px; background: #1d2a3d; }
+.version { font-size: 10px; font-weight: 400; opacity: 0.6; }
 
 main { flex: 1; overflow: auto; }
 .legal { font-size: 10px; color: var(--muted); padding: 6px 14px; border-top: 1px solid var(--border); }

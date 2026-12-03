@@ -37,13 +37,19 @@ function renderHeader() {
   ds.title = d.error ? `Last refresh failed: ${d.error}` : '';
   const ub = $('#updateBanner');
   const u = st.appUpdate;
-  ub.classList.toggle('hidden', u.status === 'idle');
+  const v = u.version ? ` ${esc(u.version)}` : '';
+  ub.classList.toggle('hidden', !['available', 'downloading', 'installing', 'error'].includes(u.status));
   ub.innerHTML =
-    u.status === 'ready'
-      ? `Update ${esc(u.version)} ready. <button data-action="restart-update">Restart to install</button>`
+    u.status === 'available'
+      ? `A new version${v} is available. <button data-action="restart-update">Update now</button>`
       : u.status === 'downloading'
-        ? `Downloading update ${esc(u.version)}… ${u.percent}%`
-        : '';
+        ? `Downloading update${v}… ${u.percent || 0}%`
+        : u.status === 'installing'
+          ? `Installing${v} — the app will restart…`
+          : u.status === 'error'
+            ? `Update failed: ${esc(u.error || 'unknown error')} <button data-action="restart-update">Retry</button> <button data-action="release-page">Download page</button>`
+            : '';
+  $('#appVersion').textContent = st.appVersion ? `v${st.appVersion}` : '';
 }
 
 // ── comps tab ──────────────────────────────────────────────────────────────
@@ -429,6 +435,8 @@ document.addEventListener('click', async (e) => {
       return api.clearHistory();
     case 'restart-update':
       return api.restartToUpdate();
+    case 'release-page':
+      return api.openReleasePage();
   }
 });
 

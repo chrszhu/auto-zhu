@@ -25,4 +25,5 @@ contextBridge.exposeInMainWorld('tft', {
   setAutoShow: (on) => ipcRenderer.invoke('set-auto-show', on),
   clearHistory: () => ipcRenderer.invoke('clear-history'),
   restartToUpdate: () => ipcRenderer.invoke('restart-to-update'),
+  openReleasePage: () => ipcRenderer.invoke('open-release-page'),
 });

@@ -8,6 +8,7 @@ const riotClient = require('./riotClient');
 const { Settings } = require('./settings');
 const { EogWatcher, summarize } = require('./eog');
 const { recommendComps } = require('./engine/comps');
+const macUpdate = require('./macUpdate');
 const econ = require('./engine/econ');
 
 const HOTKEYS = {
@@ -33,6 +34,7 @@ const state = {
   autoShowOverlay: true,
   history: [],
   appUpdate: { status: 'idle', version: null, percent: 0 },
+  appVersion: app.getVersion(),
   hotkeys: HOTKEYS,
 };
 
@@ -309,26 +311,73 @@ function registerIpc() {
     state.history = [];
     push();
   });
-  handle('restart-to-update', () => {
+  handle('restart-to-update', async () => {
     try {
-      require('electron-updater').autoUpdater.quitAndInstall();
-    } catch {
-      /* dev */
+      await installAppUpdate();
+    } catch (e) {
+      setUpdate({ status: 'error', error: String((e && e.message) || e) });
     }
   });
+  handle('open-release-page', () => shell.openExternal(macUpdate.RELEASES_PAGE));
+}
+
+// ---- App update (GitHub Releases): detect automatically, install only when the user clicks ----
+let macRelease = null;
+
+function setUpdate(patch) {
+  state.appUpdate = { ...state.appUpdate, ...patch };
+  push();
+}
+
+async function checkForAppUpdate() {
+  if (['downloading', 'installing'].includes(state.appUpdate.status)) return;
+  if (process.platform === 'darwin') {
+    try {
+      macRelease = await macUpdate.latest(app.getVersion());
+      setUpdate(macRelease ? { status: 'available', version: macRelease.version, error: null } : { status: 'idle' });
+    } catch {
+      /* offline — try again next round */
+    }
+    return;
+  }
+  require('electron-updater').autoUpdater.checkForUpdates().catch(() => {});
 }
 
 function setupAutoUpdate() {
   if (!app.isPackaged) return;
   const { autoUpdater } = require('electron-updater');
-  autoUpdater.autoDownload = true;
-  autoUpdater.on('update-available', (i) => ((state.appUpdate = { status: 'downloading', version: i.version, percent: 0 }), push()));
-  autoUpdater.on('download-progress', (p) => ((state.appUpdate.percent = Math.round(p.percent)), push()));
-  autoUpdater.on('update-downloaded', (i) => ((state.appUpdate = { status: 'ready', version: i.version, percent: 100 }), push()));
-  autoUpdater.on('error', () => ((state.appUpdate.status = 'idle'), push()));
-  const check = () => autoUpdater.checkForUpdates().catch(() => {});
-  check();
-  setInterval(check, 60 * 60 * 1000);
+  autoUpdater.autoDownload = false;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.on('update-available', (i) => setUpdate({ status: 'available', version: i && i.version, error: null }));
+  autoUpdater.on('download-progress', (p) => setUpdate({ status: 'downloading', percent: Math.round(p.percent || 0) }));
+  autoUpdater.on('update-downloaded', () => {
+    setUpdate({ status: 'installing', percent: 100 });
+    autoUpdater.quitAndInstall(true, true); // user asked for it: silent install, relaunch
+  });
+  autoUpdater.on('error', (err) => {
+    if (state.appUpdate.status === 'downloading') setUpdate({ status: 'error', error: String((err && err.message) || err) });
+  });
+  checkForAppUpdate();
+  setInterval(checkForAppUpdate, 60 * 60 * 1000);
+}
+
+async function installAppUpdate() {
+  if (process.platform !== 'darwin') {
+    setUpdate({ status: 'downloading', percent: 0 });
+    await require('electron-updater').autoUpdater.downloadUpdate();
+    return;
+  }
+  const appPath = macUpdate.installableAppPath();
+  if (!macRelease || !appPath) {
+    // e.g. running from the DMG or a quarantined copy — hand off to the release page.
+    shell.openExternal(macUpdate.RELEASES_PAGE);
+    return;
+  }
+  setUpdate({ status: 'downloading', percent: 0 });
+  const dmg = await macUpdate.download(macRelease, (percent) => setUpdate({ percent }));
+  setUpdate({ status: 'installing', percent: 100 });
+  macUpdate.install(dmg, appPath);
+  app.quit();
 }
 
 app.whenReady().then(() => {
