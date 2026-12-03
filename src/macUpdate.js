@@ -10,8 +10,8 @@ const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
 
-const RELEASE_BASE = 'https://github.com/chrszhu/tfthelper/releases/latest/download';
-const RELEASES_PAGE = 'https://github.com/chrszhu/tfthelper/releases/latest';
+const RELEASE_BASE = 'https://github.com/chrszhu/auto-zhu/releases/latest/download';
+const RELEASES_PAGE = 'https://github.com/chrszhu/auto-zhu/releases/latest';
 
 function newer(a, b) {
   const pa = String(a).split('.').map(Number);

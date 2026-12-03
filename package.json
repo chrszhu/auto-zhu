@@ -1,6 +1,6 @@
 {
   "name": "zhutft",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "ZhuTFT - ad-free Teamfight Tactics companion: meta comps, item planner, roll/level reference and an in-game game-plan overlay, powered by zhu-tft.vercel.app data.",
   "main": "src/main.js",
@@ -31,7 +31,7 @@
       {
         "provider": "github",
         "owner": "chrszhu",
-        "repo": "tfthelper",
+        "repo": "auto-zhu",
         "releaseType": "release"
       }
     ],
